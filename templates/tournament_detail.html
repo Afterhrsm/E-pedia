@@ -2,104 +2,148 @@
 
 {% block title %}{{ tournament.name }}{% endblock %}
 
+{% block bg_video %}
+<video class="bg-video" autoplay muted loop playsinline>
+    <source src="/static/videos/slam.mp4" type="video/mp4">
+</video>
+{% endblock %}
 
 {% block content %}
 
 {# ===== TOURNAMENT HERO ===== #}
-<div class="tournament-hero">
-    <div style="font-size:56px;">🏆</div>
-    <div>
-        <h1>{{ tournament.name }}</h1>
-        <p>🎮 {{ tournament.game_name }}</p>
-        <p>📍 {{ tournament.location or "TBA" }}</p>
-        <p>📅 {{ tournament.date or "TBA" }}</p>
+{% if tournament.bg_image %}
+<div class="tournament-hero" data-reveal
+    style="background: linear-gradient(135deg, rgba(29, 185, 84, 0.4) 0%, rgba(0, 0, 0, 0.9) 100%), url('data:image/jpeg;base64,{{ tournament.bg_image }}') center/cover no-repeat;">
+    {% else %}
+    <div class="tournament-hero" data-reveal
+        style="background: linear-gradient(135deg, rgba(29, 185, 84, 0.4) 0%, rgba(0, 0, 0, 0.9) 100%);">
+        {% endif %}
+        <div style="font-size:72px;line-height:1;margin-right:10px;text-shadow: 0 4px 20px rgba(0,0,0,0.5);">🏆</div>
+        <div style="text-shadow: 0 4px 12px rgba(0,0,0,0.8);">
+            <h1>{{ tournament.name }}</h1>
+            <p>🎮 {{ tournament.game_name }}</p>
+            <p>📍 {{ tournament.location or "TBA" }}</p>
+            <p>📅 {{ tournament.date or "TBA" }}</p>
+        </div>
     </div>
-</div>
 
-{# ===== MATCHES ===== #}
-{% if matches %}
+    {# ===== FEATURED PLAYERS ===== #}
+    {% if top_players %}
+    <div class="banner-players-section" data-reveal data-delay="1">
+        <div class="spotlight-header">
+            <h2>⭐ Featured Players</h2>
+            <span class="spotlight-sub">Daily spotlight · {{ top_players | length }} roles</span>
+        </div>
+        <div class="banner-players-grid">
+            {% for p in top_players %}
+            <a href="/player/{{ p.player_id }}" class="banner-player-card">
+                <div class="banner-player-img">
+                    {% if p.image %}
+                    <img src="data:image/png;base64,{{ p.image }}" alt="{{ p.nickname }}">
+                    {% else %}
+                    <div class="banner-player-ph">🕹️</div>
+                    {% endif %}
+                </div>
+                <div class="banner-player-overlay"></div>
+                <div class="banner-role-tag">{{ p.role }}</div>
+                <div class="banner-player-info">
+                    <div class="banner-player-nick">{{ p.nickname }}</div>
+                    <div class="banner-player-team">{{ p.team_name or '—' }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {# ===== MATCHES ===== #}
+    {% if matches %}
     {% set current_date = namespace(val=None) %}
     {% for m in matches %}
 
-        {# วันที่ใหม่ #}
-        {% if m.match_date != current_date.val %}
-            {% set current_date.val = m.match_date %}
-            <div class="date-label">📅 {{ m.match_date }}</div>
-        {% endif %}
+    {# วันที่ใหม่ #}
+    {% if m.match_date != current_date.val %}
+    {% set current_date.val = m.match_date %}
+    <div class="t-date-label">📅 {{ m.match_date }}</div>
+    {% endif %}
 
-        <div class="match-card">
+    <div class="t-match-card">
 
-            {# เลข match #}
-            <div class="match-num">MATCH<br>{{ m.match_number or loop.index }}</div>
+        {# เลข match #}
+        <div class="t-match-num">MATCH<br>{{ m.match_number or loop.index }}</div>
 
+        <div class="t-match-grid">
             {# ทีม 1 #}
-            <div class="team-side">
+            <div class="t-team-side">
                 {% if m.team1_logo %}
-                    <img src="data:image/png;base64,{{ m.team1_logo }}" alt="">
+                <img src="data:image/png;base64,{{ m.team1_logo }}" alt="">
                 {% endif %}
                 <h4>{{ m.team1_short_name or m.team1_name }}</h4>
             </div>
 
             {# ===== CENTER: score หรือ เวลา ===== #}
-            <div class="center-block">
+            <div class="t-center-block">
                 {% if m.team1_score is not none and m.team2_score is not none %}
-                    {# มีสกอร์แล้ว — แสดง scoreboard #}
-                    <div class="scoreboard">
-                        <span class="score-num {% if m.team1_score > m.team2_score %}winner{% endif %}">
-                            {{ m.team1_score }}
-                        </span>
-                        <div class="score-divider"></div>
-                        <span class="score-num {% if m.team2_score > m.team1_score %}winner{% endif %}">
-                            {{ m.team2_score }}
-                        </span>
-                    </div>
-                {% else %}
-                    {# ยังไม่มีสกอร์ — แสดงเวลา #}
-                    <span class="match-time">
-                        {% if m.match_time %}
-                            {{ '%02d:%02d' | format(m.match_time.seconds // 3600, (m.match_time.seconds % 3600) // 60) }}
-                        {% else %}
-                            TBA
-                        {% endif %}
+                {# มีสกอร์แล้ว — แสดง scoreboard #}
+                <div class="t-scoreboard">
+                    <span class="t-score-num {% if m.team1_score > m.team2_score %}winner{% endif %}">
+                        {{ m.team1_score }}
                     </span>
-                    <span class="vs-label">VS</span>
+                    <div class="t-score-divider"></div>
+                    <span class="t-score-num {% if m.team2_score > m.team1_score %}winner{% endif %}">
+                        {{ m.team2_score }}
+                    </span>
+                </div>
+                {% else %}
+                {# ยังไม่มีสกอร์ — แสดงเวลา #}
+                <span class="t-match-time">
+                    {% if m.match_time %}
+                    {{ '%02d:%02d' | format(m.match_time.seconds // 3600, (m.match_time.seconds % 3600) // 60) }}
+                    {% else %}
+                    <span>TBA</span>
+                    {% endif %}
+                </span>
+                <span class="t-vs-label">VS</span>
                 {% endif %}
             </div>
 
             {# ทีม 2 #}
-            <div class="team-side right">
+            <div class="t-team-side right">
                 <h4>{{ m.team2_short_name or m.team2_name }}</h4>
                 {% if m.team2_logo %}
-                    <img src="data:image/png;base64,{{ m.team2_logo }}" alt="">
+                <img src="data:image/png;base64,{{ m.team2_logo }}" alt="">
                 {% endif %}
             </div>
-
-            {# ===== VOTE STRIP ===== #}
-            <div class="vote-strip">
-                <form method="POST" action="/vote/{{ m.match_id }}/{{ m.team1_id }}" style="display:inline;">
-                    <button type="submit" class="vote-pill {% if user_votes.get(m.match_id) == m.team1_id %}voted{% endif %}">
-                        {{ m.team1_short_name or m.team1_name }}
-                        <span class="v-cnt">{{ vote_counts.get(m.match_id, {}).get(m.team1_id, 0) }}</span>
-                    </button>
-                </form>
-
-                <form method="POST" action="/vote/{{ m.match_id }}/{{ m.team2_id }}" style="display:inline;">
-                    <button type="submit" class="vote-pill {% if user_votes.get(m.match_id) == m.team2_id %}voted{% endif %}">
-                        {{ m.team2_short_name or m.team2_name }}
-                        <span class="v-cnt">{{ vote_counts.get(m.match_id, {}).get(m.team2_id, 0) }}</span>
-                    </button>
-                </form>
-
-                {% if m.stream_url %}
-                    <a href="{{ m.stream_url }}" target="_blank" class="stream-link">▶ Live</a>
-                {% endif %}
-            </div>
-
         </div>
+
+        {# ===== VOTE STRIP ===== #}
+        <div class="t-vote-strip">
+            <form method="POST" action="/vote/{{ m.match_id }}/{{ m.team1_id }}" style="display:inline;">
+                <button type="submit"
+                    class="t-vote-pill {% if user_votes.get(m.match_id) == m.team1_id %}voted{% endif %}">
+                    <span>{{ m.team1_short_name or m.team1_name }}</span>
+                    <span class="t-v-cnt">{{ vote_counts.get(m.match_id, {}).get(m.team1_id, 0) }}</span>
+                </button>
+            </form>
+
+            <form method="POST" action="/vote/{{ m.match_id }}/{{ m.team2_id }}" style="display:inline;">
+                <button type="submit"
+                    class="t-vote-pill {% if user_votes.get(m.match_id) == m.team2_id %}voted{% endif %}">
+                    <span>{{ m.team2_short_name or m.team2_name }}</span>
+                    <span class="t-v-cnt">{{ vote_counts.get(m.match_id, {}).get(m.team2_id, 0) }}</span>
+                </button>
+            </form>
+
+            {% if m.stream_url %}
+            <a href="{{ m.stream_url }}" target="_blank" class="t-stream-link">▶ Live</a>
+            {% endif %}
+        </div>
+
+    </div>
     {% endfor %}
 
-{% else %}
-    <div class="no-matches">ยังไม่มีตารางการแข่งขัน</div>
-{% endif %}
+    {% else %}
+    <div class="t-no-matches">ยังไม่มีตารางการแข่งขัน</div>
+    {% endif %}
 
-{% endblock %}
+    {% endblock %}

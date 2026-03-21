@@ -2,20 +2,64 @@
 
 {% block title %}{{ player.nickname }}{% endblock %}
 
+{% block bg_video %}
+<div class="bg-video-wrap" style="pointer-events:none;">
+    <video class="bg-video bg-vid active" muted playsinline>
+        <source src="/static/videos/reze1.mp4" type="video/mp4">
+    </video>
+    <video class="bg-video bg-vid" muted playsinline>
+        <source src="/static/videos/reze2.mp4" type="video/mp4">
+    </video>
+    <video class="bg-video bg-vid" muted playsinline>
+        <source src="/static/videos/reze3.mp4" type="video/mp4">
+    </video>
+    <video class="bg-video bg-vid" muted playsinline>
+        <source src="/static/videos/reze4.mp4" type="video/mp4">
+    </video>
+    <video class="bg-video bg-vid" muted playsinline>
+        <source src="/static/videos/reze5.mp4" type="video/mp4">
+    </video>
+</div>
+
+<script src="/static/bg-crossfade.js"></script>
+{% endblock %}
+
 {% block extra_style %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet">
+<style>
+    /* ── Fix: overlays must not steal clicks ── */
+    .bg-video-wrap,
+    .bg-video-wrap * {
+        pointer-events: none !important;
+    }
 
+    .player-hero-gradient {
+        pointer-events: none !important;
+    }
+
+    .player-hero-bg {
+        pointer-events: none !important;
+    }
+
+    .no-cover {
+        pointer-events: none !important;
+    }
+</style>
 {% endblock %}
 
 {% block content %}
 
 <!-- HERO -->
-<div class="player-hero">
+<div class="player-hero" data-reveal>
     {% if player.cover %}
+    {% if player.cover.startswith('http') %}
     <img src="{{ player.cover }}" class="player-hero-bg" alt="cover">
+    {% else %}
+    <img src="data:image/jpeg;base64,{{ player.cover }}" class="player-hero-bg" alt="cover">
+    {% endif %}
     {% else %}
     <div class="no-cover">🎮</div>
     {% endif %}
@@ -41,7 +85,7 @@
             </div>
         </div>
 
-        <form method="POST" action="/favorite/player/{{ player.player_id }}">
+        <form method="POST" action="/favorite/player/{{ player.player_id }}" style="position:relative;z-index:10;">
             <input type="hidden" name="next" value="/player/{{ player.player_id }}">
             <button type="submit" class="hero-fav-btn {{ 'active' if is_fav else '' }}">
                 {{ "❤️ ถูกใจแล้ว" if is_fav else "🤍 ถูกใจ" }}
@@ -50,8 +94,36 @@
     </div>
 </div>
 
+{# ── Prev / Next navigation ── #}
+{% if prev_id or next_id %}
+<div class="pn-nav" style="position:relative;z-index:20;">
+    {% if prev_id %}
+    <a href="/player/{{ prev_id }}" class="pn-btn prev">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+        </svg>
+        ผู้เล่นก่อนหน้า
+    </a>
+    {% else %}
+    <div></div>
+    {% endif %}
+    {% if next_id %}
+    <a href="/player/{{ next_id }}" class="pn-btn next">
+        ผู้เล่นถัดไป
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6" />
+        </svg>
+    </a>
+    {% else %}
+    <div></div>
+    {% endif %}
+</div>
+{% endif %}
+
 <!-- BODY -->
-<div class="player-body">
+<div class="player-body" data-reveal data-delay="1">
 
     <!-- LEFT: Bio + Social -->
     <div>
@@ -128,6 +200,39 @@
             </div>
         </div>
         {% endif %}
+
+        {% if player.mouse or player.keyboard or player.headset or player.mousepad or player.monitor %}
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>🖱️</span>
+                <h2>Setup</h2>
+            </div>
+            <div class="eq-scroll-wrap">
+                {% set eq_items = [
+                (player.mouse, player.mouse_img, '🖱️', 'Mouse'),
+                (player.keyboard, player.keyboard_img, '⌨️', 'Keyboard'),
+                (player.headset, player.headset_img, '🎧', 'Headset'),
+                (player.mousepad, player.mousepad_img, '🟫', 'Mousepad'),
+                (player.monitor, player.monitor_img, '🖥️', 'Monitor'),
+                ] %}
+                {% for name, img, icon, label in eq_items %}
+                {% if name %}
+                <div class="eq-card">
+                    <div class="eq-card-img">
+                        {% if img %}
+                        <img src="data:image/png;base64,{{ img }}" alt="{{ name }}">
+                        {% else %}
+                        <span>{{ icon }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="eq-card-label">{{ label }}</div>
+                    <div class="eq-card-name">{{ name }}</div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
     </div>
 
     <!-- RIGHT: Sidebar stats -->
@@ -181,8 +286,31 @@
             </div>
         </div>
         {% endif %}
+
+        <!-- RADAR CHART -->
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>📊</span>
+                <h2>Player Stats</h2>
+            </div>
+            <div class="info-card-body" style="padding:16px;">
+                <canvas id="playerRadar" width="300" height="300"></canvas>
+            </div>
+        </div>
+
     </div>
 
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="application/json" id="playerRadarData">
+{
+    "labels": {{ stat_labels | safe }},
+    "data": [{{ player.stat1 or 0 }}, {{ player.stat2 or 0 }}, {{ player.stat3 or 0 }}, {{ player.stat4 or 0 }}, {{ player.stat5 or 0 }}, {{ player.stat6 or 0 }}]
+}
+</script>
+<script src="{{ url_for('static', filename='player_radar.js') }}"></script>
 {% endblock %}

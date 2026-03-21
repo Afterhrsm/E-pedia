@@ -2,6 +2,16 @@
 
 {% block title %}Esports Pedia{% endblock %}
 
+{% block bg_video %}
+<video class="bg-video" autoplay muted loop playsinline>
+    <source src="/static/videos/home.mp4" type="video/mp4">
+</video>
+{% endblock %}
+
+{% block extra_style %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
+{% endblock %}
 
 
 {% block content %}
@@ -9,34 +19,117 @@
 {# ===== TOPBAR ===== #}
 <div class="topbar">
     <div class="search-wrapper">
+        <svg class="search-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+        </svg>
         <input id="searchInput" placeholder="Search teams, players, games..." autocomplete="off">
         <div id="searchDropdown" class="search-dropdown"></div>
     </div>
-    <a href="/profile" style="color:white; text-decoration:none;" class="profile">👤 {{ session.user }}</a>
 </div>
+
+{# ===== MATCH HERO BANNER ===== #}
+{% if matches %}
+<div class="mhb-wrap">
+    <div class="mhb-slider" id="mhbSlider">
+        {% for m in matches %}
+        <a href="/match/{{ m.match_id }}" class="mhb-slide {% if loop.first %}active{% endif %}">
+            {% if m.highlight_gif %}
+            {% if m.highlight_gif.startswith('http') %}
+            <div class="mhb-bg" style="background-image:url('{{ m.highlight_gif }}');"></div>
+            {% else %}
+            <div class="mhb-bg" style="background-image:url('/static/{{ m.highlight_gif }}');"></div>
+            {% endif %}
+            {% else %}
+            <div class="mhb-bg" style="background-image:url('/static/default.gif');"></div>
+            {% endif %}
+            <div class="mhb-overlay"></div>
+            <div class="mhb-content">
+                <div class="mhb-tournament">🏆 {{ m.tournament_name or 'Tournament' }}</div>
+                <div class="mhb-vs-row">
+                    <div class="mhb-team">
+                        {% if m.team1_logo %}<img src="data:image/png;base64,{{ m.team1_logo }}" alt="">{% else %}<span
+                            class="mhb-team-icon">🛡️</span>{% endif %}
+                        <span class="mhb-team-name">{{ m.team1_name }}</span>
+                    </div>
+                    <div class="mhb-center">
+                        {% if m.team1_score is not none and m.team2_score is not none %}
+                        <div class="mhb-score">{{ m.team1_score }} : {{ m.team2_score }}</div>
+                        {% else %}
+                        <div class="mhb-vs">VS</div>
+                        {% endif %}
+                        {% if m.match_time %}<div class="mhb-time">🕐 {{ m.match_time }}</div>{% endif %}
+                    </div>
+                    <div class="mhb-team mhb-right">
+                        {% if m.team2_logo %}<img src="data:image/png;base64,{{ m.team2_logo }}" alt="">{% else %}<span
+                            class="mhb-team-icon">🛡️</span>{% endif %}
+                        <span class="mhb-team-name">{{ m.team2_name }}</span>
+                    </div>
+                </div>
+                <div class="mhb-date">� {{ m.match_date }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    <div class="mhb-dots" id="mhbDots"></div>
+</div>
+{% endif %}
+
+{# ===== LIVE TICKER ===== #}
+{% if tournaments or matches %}
+<div class="live-ticker" data-reveal>
+    <div class="ticker-label">🔴 Tournament</div>
+    <div style="overflow:hidden;flex:1;">
+        <div class="ticker-track" id="tickerTrack">
+            {% for t in tournaments %}
+            <span class="ticker-item"><span>🏆</span>{{ t.name }} — {{ t.game_name }}</span>
+            {% endfor %}
+            {% for m in matches %}
+            <span class="ticker-item"><span>⚔️</span>{{ m.team1_name }} vs {{ m.team2_name }}{% if m.match_date %} · {{
+                m.match_date }}{% endif %}</span>
+            {% endfor %}
+            {# duplicate for seamless loop #}
+            {% for t in tournaments %}
+            <span class="ticker-item"><span>🏆</span>{{ t.name }} — {{ t.game_name }}</span>
+            {% endfor %}
+            {% for m in matches %}
+            <span class="ticker-item"><span>⚔️</span>{{ m.team1_name }} vs {{ m.team2_name }}{% if m.match_date %} · {{
+                m.match_date }}{% endif %}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
 
 {# ===== MY FAVORITES ===== #}
 {% set fav_teams = teams | selectattr("team_id", "in", favs.team) | list %}
 {% set fav_games = games | selectattr("game_id", "in", favs.game) | list %}
 {% if fav_teams or fav_games %}
-<div class="fav-section">
-    <div class="section-header"><h2>❤️ My Favorites</h2></div>
+<div class="fav-section" data-reveal>
+    <div class="section-header index-section-head">
+        <h2>❤️ My Favorites</h2>
+    </div>
     <div class="fav-chips">
         {% for t in fav_teams %}
-            <a href="/team/{{ t.team_id }}" class="fav-chip">👥 {{ t.team_name }}</a>
+        <a href="/team/{{ t.team_id }}" class="fav-chip">👥 {{ t.team_name }}</a>
         {% endfor %}
         {% for g in fav_games %}
-            <a href="/game/{{ g.game_id }}" class="fav-chip">🎮 {{ g.game_name }}</a>
+        <a href="/game/{{ g.game_id }}" class="fav-chip">🎮 {{ g.game_name }}</a>
         {% endfor %}
     </div>
 </div>
 {% endif %}
 
 {# ===== QUICK ACCESS ===== #}
-<div class="quick-grid">
+<div class="quick-grid" data-reveal>
     {% for t in tournaments %}
     <a href="/tournament/{{ t.tournament_id }}" class="quick-card">
+        {% if t.bg_image %}
+        <img src="data:image/jpeg;base64,{{ t.bg_image }}" class="quick-icon" alt="{{ t.name }}"
+            style="object-fit: cover;">
+        {% else %}
         <div class="quick-icon">🏆</div>
+        {% endif %}
         <div class="quick-text">
             <span>{{ t.name }}</span>
             <small>🎮 {{ t.game_name }}</small>
@@ -45,15 +138,42 @@
     {% endfor %}
 </div>
 
-{# ===== POPULAR GAMES ===== #}
-<div class="section-header"><h2>🎮 Popular Games</h2></div>
-<div class="featured-games">
+
+{# ===== STAT COUNTERS ===== #}
+<div class="stat-counters">
+    <div class="stat-card" data-reveal data-delay="1">
+        <span class="stat-icon">🎮</span>
+        <span class="stat-num" data-count="{{ games | length }}">0</span>
+        <span class="stat-label">Games</span>
+    </div>
+    <div class="stat-card" data-reveal data-delay="2">
+        <span class="stat-icon">👥</span>
+        <span class="stat-num" data-count="{{ teams | length }}">0</span>
+        <span class="stat-label">Teams</span>
+    </div>
+    <div class="stat-card" data-reveal data-delay="3">
+        <span class="stat-icon">🏆</span>
+        <span class="stat-num" data-count="{{ tournaments | length }}">0</span>
+        <span class="stat-label">Tournaments</span>
+    </div>
+    <div class="stat-card" data-reveal data-delay="4">
+        <span class="stat-icon">🕹️</span>
+        <span class="stat-num" data-count="{{ players_all | length }}">0</span>
+        <span class="stat-label">Players</span>
+    </div>
+</div>
+
+<div class="section-header index-section-head" data-reveal>
+    <h2>🎮 Popular Games</h2>
+</div>
+<div class="featured-games" data-reveal>
     {% for g in games %}
     <a href="/game/{{ g.game_id }}" class="featured-game">
         {% if g.logo %}
-            <img src="{{ g.logo }}" class="featured-game-img" alt="{{ g.game_name }}">
+        <img src="{{ g.logo }}" class="featured-game-img" alt="{{ g.game_name }}">
         {% else %}
-            <div class="featured-game-img" style="display:flex; align-items:center; justify-content:center; color:#555;">No Image</div>
+        <div class="featured-game-img" style="display:flex; align-items:center; justify-content:center; color:#555;">No
+            Image</div>
         {% endif %}
         <h4>{{ g.game_name }}</h4>
         <form method="POST" action="/favorite/game/{{ g.game_id }}" style="display:inline;">
@@ -65,22 +185,22 @@
 </div>
 
 {# ===== TEAMS ===== #}
-<div class="section-header">
+<div class="section-header index-section-head" data-reveal>
     <h2>👥 Teams</h2>
     <a href="/teams">ดูทั้งหมด</a>
 </div>
-<div class="teams-row">
+<div class="teams-row" data-reveal>
     {% for team in teams %}
-    <div class="team-item" style="display:flex; flex-direction:column; align-items:center;">
-        <a href="/team/{{ team.team_id }}" style="text-decoration:none; color:white; text-align:center;">
+    <div class="team-item">
+        <a href="/team/{{ team.team_id }}" style="text-decoration:none;color:white;text-align:center;display:block;">
             {% if team.logo %}
-                <img src="data:image/png;base64,{{ team.logo }}" alt="{{ team.team_name }}">
+            <img src="data:image/png;base64,{{ team.logo }}" alt="{{ team.team_name }}">
             {% else %}
-                <img src="/static/default-logo.png" alt="No Logo">
+            <img src="/static/default-logo.png" alt="No Logo">
             {% endif %}
             <h4>{{ team.team_name }}</h4>
         </a>
-        <form method="POST" action="/favorite/team/{{ team.team_id }}" style="display:inline;">
+        <form method="POST" action="/favorite/team/{{ team.team_id }}">
             <input type="hidden" name="next" value="/">
             <button class="fav-btn">{{ "❤️" if team.team_id in favs.team else "🤍" }}</button>
         </form>
@@ -89,100 +209,43 @@
 </div>
 
 {# ===== TOURNAMENTS ===== #}
-<div class="section-header">
+<div class="section-header index-section-head" data-reveal>
     <h2>🏆 Tournaments</h2>
     <a href="/tournaments">ดูทั้งหมด</a>
 </div>
-<div class="tournaments-list">
+<div class="tournaments-list" data-reveal>
     {% for t in tournaments %}
-    <div class="tournament-row">
-        <div class="t-num">{{ loop.index }}</div>
+    <a href="/tournament/{{ t.tournament_id }}" class="tournament-row">
+        <div class="t-rank">{{ loop.index }}</div>
+        <div class="t-icon-wrap">🏆</div>
         <div class="t-info">
             <h4>{{ t.name }}</h4>
             <p>🎮 {{ t.game_name }}</p>
         </div>
-        <div class="t-date">📅 {{ t.date }}</div>
-    </div>
+        <div class="t-meta">
+            {% if t.date %}<div class="t-date-badge">{{ t.date }}</div>{% endif %}
+            <span class="t-arrow">›</span>
+        </div>
+    </a>
     {% endfor %}
 </div>
 
 {# ===== SEARCH DATA (hidden — อ่านด้วย JS) ===== #}
-<div id="sd-teams"       style="display:none">{% for t in teams %}      <span data-name="{{ t.team_name }}"  data-img="{{ 'data:image/png;base64,' ~ t.logo if t.logo else '' }}" data-url="/team/{{ t.team_id }}"        data-round="1"></span>{% endfor %}</div>
-<div id="sd-players"     style="display:none">{% for p in players_all %}<span data-name="{{ p.nickname }}"   data-sub="{{ p.team_name or '' }}"                                   data-url="/player/{{ p.player_id }}"     data-round="1" {% if p.image %}data-img="data:image/jpeg;base64,{{ p.image }}"{% else %}data-icon="🕹️"{% endif %}></span>{% endfor %}</div>
-<div id="sd-games"       style="display:none">{% for g in games %}      <span data-name="{{ g.game_name }}"  data-img="{{ g.logo or '' }}"                                        data-url="/game/{{ g.game_id }}"         data-icon="🎮"></span>{% endfor %}</div>
-<div id="sd-tournaments" style="display:none">{% for t in tournaments %}<span data-name="{{ t.name }}"       data-sub="{{ t.game_name or '' }}"                                   data-url="/tournament/{{ t.tournament_id }}" data-icon="🏆"></span>{% endfor %}</div>
+<div id="sd-teams" style="display:none">{% for t in teams %} <span data-name="{{ t.team_name }}"
+        data-img="{{ 'data:image/png;base64,' ~ t.logo if t.logo else '' }}" data-url="/team/{{ t.team_id }}"
+        data-round="1"></span>{% endfor %}</div>
+<div id="sd-players" style="display:none">{% for p in players_all %}<span data-name="{{ p.nickname }}"
+        data-sub="{{ p.team_name or '' }}" data-url="/player/{{ p.player_id }}" data-round="1" {% if p.image
+        %}data-img="data:image/jpeg;base64,{{ p.image }}" {% else %}data-icon="🕹️" {% endif %}></span>{% endfor %}
+</div>
+<div id="sd-games" style="display:none">{% for g in games %} <span data-name="{{ g.game_name }}"
+        data-img="{{ g.logo or '' }}" data-url="/game/{{ g.game_id }}" data-icon="🎮"></span>{% endfor %}</div>
+<div id="sd-tournaments" style="display:none">{% for t in tournaments %}<span data-name="{{ t.name }}"
+        data-sub="{{ t.game_name or '' }}" data-url="/tournament/{{ t.tournament_id }}" data-icon="🏆"></span>{% endfor
+    %}</div>
 
-<script>
-/* ===== SEARCH ===== */
-function loadSD(id, defaultIcon) {
-    return Array.from(document.querySelectorAll('#' + id + ' span')).map(function(el) {
-        return {
-            name:  el.dataset.name  || '',
-            sub:   el.dataset.sub   || '',
-            img:   el.dataset.img   || '',
-            url:   el.dataset.url   || '',
-            round: !!el.dataset.round,
-            icon:  el.dataset.icon  || defaultIcon
-        };
-    });
-}
+<script src="/static/index.js"></script>
 
-var SD = {
-    teams:       loadSD('sd-teams',       '👥'),
-    players:     loadSD('sd-players',     '🕹️'),
-    games:       loadSD('sd-games',       '🎮'),
-    tournaments: loadSD('sd-tournaments', '🏆')
-};
-
-var cats = [
-    { key: "teams",       label: "Teams" },
-    { key: "players",     label: "Players" },
-    { key: "games",       label: "Games" },
-    { key: "tournaments", label: "Tournaments" }
-];
-
-function thumb(item) {
-    if (item.img) {
-        return '<img src="' + item.img + '" class="s-thumb' + (item.round ? '' : ' sq') + '">';
-    }
-    return '<div class="s-ph' + (item.round ? '' : ' sq') + '">' + (item.icon || '👤') + '</div>';
-}
-
-function doSearch(q) {
-    var dd = document.getElementById('searchDropdown');
-    q = q.trim().toLowerCase();
-    if (!q) { dd.style.display = 'none'; return; }
-
-    var html = '', found = 0;
-
-    cats.forEach(function(cat) {
-        var hits = SD[cat.key].filter(function(x) {
-            return x.name.toLowerCase().indexOf(q) !== -1;
-        });
-        if (!hits.length) return;
-        found += hits.length;
-        html += '<div class="s-label">' + cat.label + '</div>';
-        hits.slice(0, 4).forEach(function(item) {
-            html += '<a href="' + item.url + '" class="s-item">'
-                  + thumb(item)
-                  + '<div class="s-info"><strong>' + item.name + '</strong>'
-                  + (item.sub ? '<small>' + item.sub + '</small>' : '')
-                  + '</div></a>';
-        });
-    });
-
-    if (!found) html = '<div class="s-empty">ไม่พบผลลัพธ์</div>';
-    dd.innerHTML = html;
-    dd.style.display = 'block';
-}
-
-document.getElementById('searchInput').addEventListener('input',  function() { doSearch(this.value); });
-document.getElementById('searchInput').addEventListener('focus',  function() { doSearch(this.value); });
-document.addEventListener('click', function(e) {
-    if (!e.target.closest('.search-wrapper')) {
-        document.getElementById('searchDropdown').style.display = 'none';
-    }
-});
-</script>
+<script src="/static/index-teams-scroll.js"></script>
 
 {% endblock %}
