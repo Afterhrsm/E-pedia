@@ -15,12 +15,12 @@ function toggleFabMenu() {
 }
 
 /* restore FAB state on load */
-(function () {
+document.addEventListener('DOMContentLoaded', function () {
     var fabContainer = document.getElementById('fabContainer');
     if (fabContainer && localStorage.getItem('fabActive') === '1') {
         fabContainer.classList.add('active');
     }
-})();
+});
 
 /* ── Flash Auto-Dismiss ── */
 setTimeout(function () {

@@ -280,6 +280,22 @@
     </div>
   </section>
 
+  {# ─── TEAM STATS ─── #}
+  <section class="td-section" data-reveal data-delay="1.5">
+    <div class="td-section-head">
+      <svg class="td-section-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10" />
+        <line x1="12" y1="20" x2="12" y2="4" />
+        <line x1="6" y1="20" x2="6" y2="14" />
+      </svg>
+      <h2>Team Stats</h2>
+    </div>
+    <div class="team-stats-container" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; padding: 40px; display: flex; justify-content: center; align-items: center; max-width: 600px; margin: 0 auto;">
+      <canvas id="teamRadar" width="350" height="350" style="max-width:100%;"></canvas>
+    </div>
+  </section>
+
   <div class="td-divider"></div>
 
   {# ─── PLAYERS ─── #}
@@ -376,4 +392,75 @@
 </div>
 
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="application/json" id="teamRadarData">
+{
+    "labels": {{ stat_labels | safe }},
+    "data": [{{ team.stat1 or 0 }}, {{ team.stat2 or 0 }}, {{ team.stat3 or 0 }}, {{ team.stat4 or 0 }}, {{ team.stat5 or 0 }}, {{ team.stat6 or 0 }}],
+    "color": "{{ team.brand_color or '#ff3c1e' }}"
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var el = document.getElementById('teamRadarData');
+    if (!el) return;
+    var payload = JSON.parse(el.textContent);
+
+    var ctx = document.getElementById('teamRadar');
+    if (!ctx) return;
+
+    // Helper: convert hex to rgba
+    function hexToRgba(hex, alpha) {
+        var c;
+        if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
+            c= hex.substring(1).split('');
+            if(c.length== 3){
+                c= [c[0], c[0], c[1], c[1], c[2], c[2]];
+            }
+            c= '0x'+c.join('');
+            return 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+','+alpha+')';
+        }
+        return 'rgba(255,60,30,'+alpha+')';
+    }
+
+    var brandColor = payload.color || '#ff3c1e';
+    var bgColor = hexToRgba(brandColor, 0.15);
+
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: payload.labels,
+            datasets: [{
+                data: payload.data,
+                backgroundColor: bgColor,
+                borderColor: brandColor,
+                borderWidth: 2,
+                pointBackgroundColor: brandColor,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0, max: 100,
+                    ticks: { display: false, stepSize: 20 },
+                    grid: { color: 'rgba(255,255,255,0.08)' },
+                    angleLines: { color: 'rgba(255,255,255,0.08)' },
+                    pointLabels: {
+                        color: 'rgba(255,255,255,0.7)',
+                        font: { size: 13, weight: '600', family: "'Inter', sans-serif" }
+                    }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+});
+</script>
 {% endblock %}

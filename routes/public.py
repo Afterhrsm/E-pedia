@@ -147,7 +147,7 @@ def game_detail(id):
 
     if not game:
         db.close()
-        return "Game not found"
+        return "Game not found", 404
 
     game["logo"] = bool(game.get("game_logo"))
     game.pop("game_logo", None)

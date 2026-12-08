@@ -12,7 +12,7 @@
 {% block extra_style %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
 {% endblock %}
 
 
@@ -173,28 +173,32 @@
 <div class="section-header index-section-head" data-reveal>
     <h2><img src="/static/images/game.png" class="ico"> Popular Games</h2>
 </div>
-<div class="featured-games" data-reveal>
-    {% for g in games %}
-    <a href="/game/{{ g.game_id }}" class="featured-game">
-        {% if g.logo %}
-        <img src="/img/game_logo/{{ g.game_id }}" class="featured-game-img" alt="{{ g.game_name }}">
-        {% else %}
-        <div class="featured-game-img" style="display:flex; align-items:center; justify-content:center; color:#555;">No
-            Image</div>
-        {% endif %}
-        <h4>{{ g.game_name }}</h4>
-        <form method="POST" action="/favorite/game/{{ g.game_id }}" style="display:inline;">
-            <input type="hidden" name="next" value="/">
-            <button class="fav-btn">
-                {% if g.game_id in favs.game %}
-                <img src="/static/images/star.png" class="ico-sm ico-green">
-                {% else %}
-                <img src="/static/images/favorite.png" class="ico-sm ico-green">
-                {% endif %}
-            </button>
-        </form>
-    </a>
-    {% endfor %}
+<div class="games-scroll-wrap" data-reveal>
+    <button class="teams-arrow teams-arrow-left" onclick="scrollGames(-1)" aria-label="Scroll left">&#8249;</button>
+    <div class="featured-games" id="gamesRow">
+        {% for g in games %}
+        <a href="/game/{{ g.game_id }}" class="featured-game">
+            {% if g.logo %}
+            <img src="/img/game_logo/{{ g.game_id }}" class="featured-game-img" alt="{{ g.game_name }}" loading="lazy" decoding="async">
+            {% else %}
+            <div class="featured-game-img" style="display:flex; align-items:center; justify-content:center; color:#555;">No
+                Image</div>
+            {% endif %}
+            <h4>{{ g.game_name }}</h4>
+            <form method="POST" action="/favorite/game/{{ g.game_id }}" style="display:inline;">
+                <input type="hidden" name="next" value="/">
+                <button class="fav-btn">
+                    {% if g.game_id in favs.game %}
+                    <img src="/static/images/star.png" class="ico-sm ico-green">
+                    {% else %}
+                    <img src="/static/images/favorite.png" class="ico-sm ico-green">
+                    {% endif %}
+                </button>
+            </form>
+        </a>
+        {% endfor %}
+    </div>
+    <button class="teams-arrow teams-arrow-right" onclick="scrollGames(1)" aria-label="Scroll right">&#8250;</button>
 </div>
 
 {# ===== TEAMS ===== #}
@@ -202,30 +206,54 @@
     <h2><img src="/static/images/teams.png" class="ico"> Teams</h2>
     <a href="/teams">ดูทั้งหมด</a>
 </div>
-<div class="teams-row" data-reveal>
-    {% for team in teams %}
-    <div class="team-item">
-        <a href="/team/{{ team.team_id }}" style="text-decoration:none;color:white;text-align:center;display:block;">
-            {% if team.logo %}
-            <img src="/img/team_logo/{{ team.team_id }}" alt="{{ team.team_name }}">
-            {% else %}
-            <img src="/static/default-logo.png" alt="No Logo">
-            {% endif %}
-            <h4>{{ team.team_name }}</h4>
-        </a>
-        <form method="POST" action="/favorite/team/{{ team.team_id }}">
-            <input type="hidden" name="next" value="/">
-            <button class="fav-btn">
-                {% if team.team_id in favs.team %}
-                <img src="/static/images/star.png" class="ico-sm ico-green">
+<div class="teams-scroll-wrap" data-reveal>
+    <button class="teams-arrow teams-arrow-left" id="teamsArrowLeft"
+            onclick="scrollTeams(-1)" aria-label="Scroll left">&#8249;</button>
+    <div class="teams-row" id="teamsRow">
+        {% for team in teams %}
+        <div class="team-item">
+            <a href="/team/{{ team.team_id }}" style="text-decoration:none;color:white;">
+                {% if team.logo %}
+                <img src="/img/team_logo/{{ team.team_id }}" alt="{{ team.team_name }}" loading="lazy" decoding="async">
                 {% else %}
-                <img src="/static/images/favorite.png" class="ico-sm ico-green">
+                <img src="/static/default-logo.png" alt="No Logo">
                 {% endif %}
-            </button>
-        </form>
+                <h4>{{ team.team_name }}</h4>
+            </a>
+            <form method="POST" action="/favorite/team/{{ team.team_id }}">
+                <input type="hidden" name="next" value="/">
+                <button class="fav-btn">
+                    {% if team.team_id in favs.team %}
+                    <img src="/static/images/star.png" class="ico-sm ico-green">
+                    {% else %}
+                    <img src="/static/images/favorite.png" class="ico-sm ico-green">
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+        {% endfor %}
     </div>
-    {% endfor %}
+    <button class="teams-arrow teams-arrow-right" id="teamsArrowRight"
+            onclick="scrollTeams(1)" aria-label="Scroll right">&#8250;</button>
 </div>
+<script>
+(function () {
+    var STEP = 300;
+    var positions = { gamesRow: 0, teamsRow: 0 };
+
+    function shift(id, dir) {
+        var row = document.getElementById(id);
+        if (!row) return;
+        var wrap = row.parentElement;
+        var maxShift = Math.max(0, row.scrollWidth - wrap.clientWidth);
+        positions[id] = Math.max(0, Math.min(maxShift, positions[id] + dir * STEP));
+        row.style.transform = 'translateX(-' + positions[id] + 'px)';
+    }
+
+    window.scrollGames = function (dir) { shift('gamesRow', dir); };
+    window.scrollTeams = function (dir) { shift('teamsRow', dir); };
+})();
+</script>
 
 {# ===== TOURNAMENTS ===== #}
 <div class="section-header index-section-head" data-reveal>

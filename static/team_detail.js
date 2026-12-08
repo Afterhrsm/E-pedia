@@ -1,4 +1,5 @@
-const state = {};
+/* team_detail.js — Carousel & game tab logic for team detail page */
+var state = {};
 
 function getCardW(gameId) {
     var track = document.getElementById('track-' + gameId);
@@ -75,7 +76,6 @@ function slideCarousel(gameId, dir) {
 }
 
 function switchGameTab(gameId, el) {
-    console.log("Switching to game:", gameId); // เช็กว่า ID ตรงไหม
 
     document.querySelectorAll('.game-players-section').forEach(function (s) {
         s.classList.remove('active');

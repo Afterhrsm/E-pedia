@@ -3,12 +3,12 @@
 {% set bg_map = {
 'valorant': '/static/videos/APT.mp4',
 'league of legends': '/static/videos/gamespv.mp4',
-'pubg: battlegrounds': '/static/videos/pubgxaespa.mp4',
+'pubg: battlegrounds': '/static/videos/aesxpubg.mp4',
 'arena of valor': '/static/videos/aot.mp4',
 'mobile legends: bang bang': '/static/videos/mlbbxnrt.mp4',
 'overwatch': '/static/videos/owxles.mp4',
 'garena free fire': '/static/videos/ffxjjk.mp4',
-'teamfight tactics': '/static/videos/gamespv.mp4'} %}
+'teamfight tactics': '/static/videos/tft.mp4'} %}
 {% set bg_img_map = {
 'valorant': '/static/images/game-valorant-mobile.jpg',
 'league of legends': '/static/images/game-lol-mobile.jpg',
@@ -47,8 +47,8 @@
 
 {% block bg_video %}
 {# ===== BACKGROUND VIDEO ===== #}
-<video class="bg-video" autoplay muted loop playsinline webkit-playsinline poster="{{ current_bg_img }}" data-src-pc="{{ current_bg }}"
-    data-src-mobile="{{ current_bg_mobile }}">
+<video class="bg-video" autoplay muted loop playsinline webkit-playsinline poster="{{ current_bg_img }}"
+    src="{{ current_bg }}" data-src-pc="{{ current_bg }}" data-src-mobile="{{ current_bg_mobile }}">
 </video>
 {% endblock %}
 
@@ -523,7 +523,8 @@
             <div class="match-row-lp">
                 <div class="mr-date">
                     {{ m.match_date or 'TBA' }}<br>
-                    <span style="color:#666;">{% if m.match_time %}{{ m.match_time.strftime('%H:%M') }}{% endif %}</span>
+                    <span style="color:#666;">{% if m.match_time %}{{ m.match_time.strftime('%H:%M') }}{% endif
+                        %}</span>
                 </div>
                 <div class="mr-team">{{ m.team1_name }}</div>
                 <div class="mr-vs">VS</div>

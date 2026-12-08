@@ -1,3 +1,4 @@
+/* player_radar.js — Radar chart for player stats (Chart.js) */
 (function () {
     var el = document.getElementById('playerRadarData');
     if (!el) return;

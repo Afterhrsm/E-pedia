@@ -112,56 +112,10 @@ function toggleTeamCard(id) {
         io.observe(statBoxes);
     }
     
-    // Legacy count-up (for .stats-cell__value if still used)
-    function formatNum(n, prefix) {
-        var s = Math.round(n).toLocaleString('en-US');
-        return (prefix || '') + s;
-    }
-
-    function runCountUp(el) {
-        var target = parseFloat(el.getAttribute('data-count'));
-        if (!isFinite(target)) return;
-        var prefix = el.getAttribute('data-prefix') || '';
-        var duration = 1200;
-        var start = performance.now();
-        var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
-
-        function frame(now) {
-            var p = Math.min(1, (now - start) / duration);
-            var val = target * ease(p);
-            el.textContent = formatNum(val, prefix);
-            if (p < 1) requestAnimationFrame(frame);
-            else el.textContent = formatNum(target, prefix);
-        }
-        requestAnimationFrame(frame);
-    }
-
-    function initLegacyCountUp() {
-        var nodes = document.querySelectorAll('.stats-cell__value[data-count]');
-        if (!nodes.length) return;
-        if (!('IntersectionObserver' in window)) {
-            nodes.forEach(runCountUp);
-            return;
-        }
-        var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-                if (e.isIntersecting) {
-                    runCountUp(e.target);
-                    io.unobserve(e.target);
-                }
-            });
-        }, { threshold: 0.35 });
-        nodes.forEach(function (n) { io.observe(n); });
-    }
-
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            initCountUp();
-            initLegacyCountUp();
-        });
+        document.addEventListener('DOMContentLoaded', initCountUp);
     } else {
         initCountUp();
-        initLegacyCountUp();
     }
 })();
 

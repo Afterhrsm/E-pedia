@@ -1,9 +1,11 @@
 /* tournaments-page.js — Tournament list filter + stagger animation */
 
-// Apply staggered animation delay
-document.querySelectorAll('#trnGrid .trn-row').forEach(function (r) {
-    var idx = parseFloat(r.getAttribute('data-idx') || 0);
-    r.style.animationDelay = (idx * 0.04) + 's';
+document.addEventListener('DOMContentLoaded', function () {
+    // Apply staggered animation delay
+    document.querySelectorAll('#trnGrid .trn-row').forEach(function (r) {
+        var idx = parseFloat(r.getAttribute('data-idx') || 0);
+        r.style.animationDelay = (idx * 0.04) + 's';
+    });
 });
 
 function filterTrn() {

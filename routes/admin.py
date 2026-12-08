@@ -5,8 +5,16 @@ from helpers import get_db, compress_image
 
 admin_bp = Blueprint("admin", __name__)
 
+
 def require_admin():
     return session.get("role") == "admin"
+
+
+@admin_bp.before_request
+def guard_admin():
+    """Require admin role for every route in this blueprint."""
+    if not require_admin():
+        return "Access Denied", 403
 
 # ================= DASHBOARD =================
 @admin_bp.route("/admin")
@@ -19,7 +27,7 @@ def admin():
     cursor.execute("SELECT COUNT(*) as total FROM team"); teams_count = cursor.fetchone()["total"]
     cursor.execute("SELECT COUNT(*) as total FROM player"); players_count = cursor.fetchone()["total"]
     cursor.execute("SELECT COUNT(*) as total FROM tournament"); tournaments_count = cursor.fetchone()["total"]
-    cursor.execute("SELECT user_id, username, password, role, display_name, bio, (avatar IS NOT NULL) AS avatar FROM users")
+    cursor.execute("SELECT user_id, username, role, display_name, bio, (avatar IS NOT NULL) AS avatar FROM users")
     users_list = cursor.fetchall()
     cursor.execute("SELECT game_id, game_name, genre, description, video_url, (game_logo IS NOT NULL) AS game_logo FROM game")
     games_list = cursor.fetchall()

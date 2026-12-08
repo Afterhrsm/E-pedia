@@ -2,12 +2,9 @@
    TEAMS — Minimal List Page
    ============================================================================= */
 
-:root {
+.tm-page {
     --tm-muted: rgba(255, 255, 255, 0.4);
     --tm-transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.tm-page {
     min-height: 100vh;
     padding: 0 0 80px;
     font-family: 'DM Sans', 'Segoe UI', sans-serif;

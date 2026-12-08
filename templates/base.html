@@ -55,6 +55,12 @@
                 </span>
                 <span>Tournaments</span>
             </a>
+            <a href="/matches" class="fab-item {% if request.path == '/matches' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/score-board.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
+                </span>
+                <span>Matches</span>
+            </a>
             <a href="/profile" class="fab-item {% if request.path == '/profile' %}active{% endif %}">
                 <span class="nav-icon">
                     <img src="/static/images/user.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
@@ -245,11 +251,19 @@
                     vid.preload = 'none';
                     return;
                 }
-                vid.src = src;
-                vid.load();
-                vid.addEventListener('canplay', function () {
+                /* อัปเดต src เฉพาะถ้าต่างจากที่โหลดอยู่ (ป้องกัน reload ซ้ำ) */
+                var currentSrc = vid.getAttribute('src') || vid.currentSrc || '';
+                var srcPath = src.split('?')[0];
+                var currentPath = currentSrc.split('?')[0].replace(window.location.origin, '');
+                if (currentPath !== srcPath) {
+                    vid.src = src;
+                    vid.load();
+                    vid.addEventListener('canplay', function () {
+                        vid.play().catch(function () { });
+                    }, { once: true });
+                } else if (vid.paused) {
                     vid.play().catch(function () { });
-                }, { once: true });
+                }
                 if (!isCrossfade) {
                     vid.addEventListener('ended', function () {
                         vid.currentTime = 0;
@@ -261,7 +275,8 @@
     </script>
 
 
-    <script src="{{ url_for('static', filename='base.js') }}"></script>
+    <script src="{{ url_for('static', filename='base.js') }}" defer></script>
+
 
     <script>
     /* ── Frontend Edit Modal helpers ── */

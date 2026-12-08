@@ -363,7 +363,7 @@
             <div class="modal-content">
                 <span class="modal-close" onclick="closeModal('addGameModal')">&times;</span>
                 <h2>Add Game</h2>
-                <form method="POST" action="/admin/add_game" class="add-form"
+                <form method="POST" action="/admin/add_game" class="add-form" enctype="multipart/form-data"
                     style="display:flex; flex-direction:column; gap:12px;">
                     <div class="form-row">
                         <label>Game Name *</label>
@@ -379,12 +379,21 @@
                             <option value="RTS"> RTS</option>
                             <option value="Sports"> Sports</option>
                             <option value="Fighting"> Fighting</option>
+                            <option value="Action RPG"> Action RPG</option>
                             <option value="Other"> Other</option>
                         </select>
                     </div>
                     <div class="form-row">
                         <label>Description</label>
                         <input name="desc" placeholder="Description">
+                    </div>
+                    <div class="form-row">
+                        <label>Video URL</label>
+                        <input name="video_url" placeholder="YouTube URL (optional)">
+                    </div>
+                    <div class="form-row">
+                        <label>Game Logo</label>
+                        <input type="file" name="logo" accept="image/*">
                     </div>
                     <button type="submit" class="btn-add" style="margin-top:10px;">+ Add Game</button>
                 </form>

@@ -10,7 +10,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Circular+Std:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=9">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=14">
     <style>
         @view-transition {
             navigation: auto;
@@ -39,47 +39,47 @@
         .btn-glow-login {
             view-transition-name: auth-btn;
         }
-
     </style>
 </head>
 
-<script>
-    (function () {
-        var lastWidth = window.innerWidth;
-        function fixViewport() {
-            var h = window.innerHeight;
-            var w = window.innerWidth;
-            document.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
-            document.querySelectorAll('.bg-video').forEach(function (el) {
-                el.style.width  = w + 'px';
-                el.style.height = h + 'px';
-            });
-            lastWidth = w;
-        }
-        fixViewport();
-        window.addEventListener('resize', function () {
-            if (window.innerWidth !== lastWidth) fixViewport();
-        });
-        window.addEventListener('orientationchange', function () { setTimeout(fixViewport, 300); });
-    })();
-</script>
-
 <body class="login-page">
+    <script>
+        /* fix viewport height before video renders */
+        (function () {
+            var lastWidth = window.innerWidth;
+            function fixViewport() {
+                var h = window.innerHeight;
+                var w = window.innerWidth;
+                document.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
+                document.querySelectorAll('.bg-video').forEach(function (el) {
+                    el.style.width  = w + 'px';
+                    el.style.height = h + 'px';
+                });
+                lastWidth = w;
+            }
+            fixViewport();
+            window.addEventListener('resize', function () {
+                if (window.innerWidth !== lastWidth) fixViewport();
+            });
+            window.addEventListener('orientationchange', function () { setTimeout(fixViewport, 300); });
+        })();
+    </script>
+
     <video class="bg-video" autoplay muted loop playsinline webkit-playsinline id="regBgVideo"
            data-src-pc="/static/videos/murasaki.mp4"
            data-src-mobile="/static/videos/registermb.mp4">
     </video>
     <script>
-        (function(){
-            var vid=document.getElementById('regBgVideo');
-            var isMobile=window.innerWidth<=768;
-            var pc=vid.getAttribute('data-src-pc');
-            var mobile=vid.getAttribute('data-src-mobile');
-            var src=(isMobile&&mobile)?mobile:pc;
-            if(!src)return;
-            vid.src=src;vid.load();
-            vid.addEventListener('canplay',function(){vid.play().catch(function(){});},{once:true});
-            vid.addEventListener('ended',function(){vid.currentTime=0;vid.play().catch(function(){});});
+        (function () {
+            var vid = document.getElementById('regBgVideo');
+            var isMobile = window.innerWidth <= 768;
+            var pc = vid.getAttribute('data-src-pc');
+            var mobile = vid.getAttribute('data-src-mobile');
+            var src = (isMobile && mobile) ? mobile : pc;
+            if (!src) return;
+            vid.src = src; vid.load();
+            vid.addEventListener('canplay', function () { vid.play().catch(function () {}); }, { once: true });
+            vid.addEventListener('ended', function () { vid.currentTime = 0; vid.play().catch(function () {}); });
         })();
     </script>
 

@@ -4,7 +4,6 @@ import os
 import base64
 import hashlib
 import re
-from collections import defaultdict
 from datetime import date
 
 import psycopg2          # type: ignore
@@ -50,18 +49,6 @@ def compress_image(file_bytes, max_size=(800, 800), quality=75):
         return file_bytes  # fallback: use original if PIL fails
 
 
-def blob_to_base64(data):
-    if not data:
-        return None
-    if isinstance(data, memoryview):
-        data = bytes(data)
-    if isinstance(data, (bytes, bytearray)):
-        return base64.b64encode(data).decode("utf-8")
-    if isinstance(data, str):
-        return data
-    return None
-
-
 def blob_to_src(data):
     """Convert BLOB to full data URI (or pass through URL strings)."""
     if not data:
@@ -99,7 +86,7 @@ def _serve_blob(data, default_mime="image/jpeg"):
             return Response(status=304)
 
         return Response(bytes(data), mimetype=mime, headers={
-            "Cache-Control": "public, max-age=0, must-revalidate",
+            "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400",
             "ETag": etag
         })
     return "", 404

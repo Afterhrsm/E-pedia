@@ -156,17 +156,16 @@ window.closeModal = function(id) {
 }
 
 // Close modals when clicking outside
-window.onclick = function(event) {
+window.addEventListener('click', function(event) {
     if (event.target.classList.contains('admin-modal') || event.target.classList.contains('modal-overlay')) {
         event.target.classList.remove('show', 'open');
         event.target.style.display = "none";
         document.body.classList.remove('modal-open');
     }
-}
+});
 
 // Form Pre-fillers for Edit Modals
 function openEditGame(btn) {
-    console.log('openEditGame called');
     document.getElementById('editGameForm').action = "/admin/edit_game/" + btn.getAttribute('data-id');
     document.getElementById('eg_name').value = btn.getAttribute('data-name') || '';
     document.getElementById('eg_genre').value = btn.getAttribute('data-genre') || '';
@@ -176,7 +175,6 @@ function openEditGame(btn) {
 }
 
 function openEditTeam(btn) {
-    console.log('openEditTeam called');
     document.getElementById('editTeamForm').action = "/admin/edit_team/" + btn.getAttribute('data-id');
     document.getElementById('et_name').value = btn.getAttribute('data-name') || '';
     document.getElementById('et_short').value = btn.getAttribute('data-short') || '';

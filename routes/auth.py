@@ -1,6 +1,7 @@
 """routes/auth.py — Login, Register, Logout."""
 
 from flask import Blueprint, render_template, request, redirect, session
+from werkzeug.security import generate_password_hash, check_password_hash
 from helpers import get_db
 
 auth_bp = Blueprint("auth", __name__)
@@ -13,10 +14,29 @@ def login():
         password = request.form["password"]
         db = get_db()
         cursor = db.cursor()
-        cursor.execute("SELECT * FROM users WHERE username=%s AND password=%s", (username, password))
+        cursor.execute("SELECT * FROM users WHERE username=%s", (username,))
         user = cursor.fetchone()
-        db.close()
+
         if user:
+            stored = user["password"] or ""
+            # Support both hashed (pbkdf2/scrypt) and legacy plaintext passwords
+            if stored.startswith(("pbkdf2:", "scrypt:")):
+                authenticated = check_password_hash(stored, password)
+            else:
+                # Legacy plaintext — compare directly, then upgrade hash
+                authenticated = (stored == password)
+                if authenticated:
+                    new_hash = generate_password_hash(password)
+                    cursor.execute(
+                        "UPDATE users SET password=%s WHERE username=%s",
+                        (new_hash, username)
+                    )
+                    db.commit()
+        else:
+            authenticated = False
+
+        db.close()
+        if authenticated:
             session["user"] = user["username"]
             session["role"] = user["role"]
             return redirect("/admin" if user["role"] == "admin" else "/")
@@ -46,9 +66,10 @@ def register():
             return render_template("register.html", error="Username already exists!")
 
         try:
+            hashed_password = generate_password_hash(password)
             cursor.execute(
                 "INSERT INTO users (username, password, role) VALUES (%s, %s, 'user')",
-                (username, password)
+                (username, hashed_password)
             )
             db.commit()
             db.close()

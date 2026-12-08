@@ -19,7 +19,7 @@
 {% endblock %}
 
 {% block extra_style %}
-<link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -255,19 +255,6 @@
 
 
 <script src="/static/profile-page.js"></script>
-<script>
-/* ── Avatar ring gradient: match theme accent ── */
-(function(){
-    var green=['#1db954','#0a7a33'], red=['#e60012','#cc000f'];
-    function setRing(){
-        var isLight=document.documentElement.getAttribute('data-theme')==='light';
-        var c=isLight?red:green;
-        var stops=document.querySelectorAll('.ring-stop');
-        if(stops.length>=2){stops[0].setAttribute('stop-color',c[0]);stops[1].setAttribute('stop-color',c[1]);}
-    }
-    setRing();
-    new MutationObserver(function(){setRing()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-})();
-</script>
+
 
 {% endblock %}

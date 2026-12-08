@@ -18,4 +18,6 @@
 @import "match-detail.css?v=2";
 @import "login.css?v=5";
 @import "responsive.css?v=7";
-@import "light-theme.css?v=1";
+@import "matches.css?v=1";
+@import "bracket.css?v=2";
+@import "timeline.css?v=2";

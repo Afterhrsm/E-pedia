@@ -2,10 +2,11 @@
 
 {% block title %}Teams - Esports Hub{% endblock %}
 
-{% block head_extra %}
+{% block extra_style %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700&display=swap"
     rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/teams.css') }}">
 {% endblock %}
 
 {% block bg_video %}
